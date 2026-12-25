@@ -1,0 +1,708 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #020510;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+#canvas-root {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  cursor: grab;
+}
+
+#canvas-root:active {
+  cursor: grabbing;
+}
+
+#canvas-root canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.hud {
+  position: fixed;
+  left: 50%;
+  bottom: max(22px, calc(env(safe-area-inset-bottom) + 16px));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(8, 16, 34, 0.36);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  z-index: 20;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hud.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.hud.hidden {
+  opacity: 0;
+  transform: translateX(-50%) translateY(16px);
+  pointer-events: none;
+}
+
+.hud-btn {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(242, 247, 255, 0.86);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  outline: none;
+  transition: transform 0.22s ease, background-color 0.28s ease, border-color 0.28s ease,
+    box-shadow 0.28s ease, color 0.28s ease, opacity 0.28s ease;
+}
+
+.hud-btn svg {
+  width: 17px;
+  height: 17px;
+  display: block;
+}
+
+.hud-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+}
+
+.hud-btn:active {
+  transform: scale(0.9);
+}
+
+.hud-btn.active {
+  background: rgba(255, 232, 185, 0.18);
+  border-color: rgba(255, 224, 165, 0.48);
+  color: #ffe8ba;
+  box-shadow: 0 0 14px rgba(255, 215, 145, 0.28);
+}
+
+/* 4-Level Snow Intensity micro-dots indicator (strictly zero text) */
+.hud-btn-snow svg {
+  transform: translateY(-1.5px);
+}
+
+.hud-btn-snow[data-snow='0'] {
+  color: rgba(200, 215, 235, 0.44);
+}
+
+.hud-btn-snow[data-snow='2'] {
+  background: rgba(160, 215, 255, 0.14);
+  border-color: rgba(170, 222, 255, 0.36);
+  color: #e6f5ff;
+}
+
+.hud-btn-snow[data-snow='3'] {
+  background: rgba(255, 232, 185, 0.18);
+  border-color: rgba(255, 224, 165, 0.52);
+  color: #fff2d6;
+  box-shadow: 0 0 15px rgba(170, 220, 255, 0.36);
+}
+
+.snow-dots {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 2.5px;
+  pointer-events: none;
+}
+
+.snow-dots i {
+  display: block;
+  width: 2.5px;
+  height: 2.5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  transition: background-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+.hud-btn-snow[data-snow='1'] .snow-dots i:nth-child(1) {
+  background: #9ad6ff;
+  box-shadow: 0 0 4px #9ad6ff;
+}
+
+.hud-btn-snow[data-snow='2'] .snow-dots i:nth-child(-n + 2) {
+  background: #ccebff;
+  box-shadow: 0 0 5px #9ad6ff;
+}
+
+.hud-btn-snow[data-snow='3'] .snow-dots i {
+  background: #ffe09e;
+  box-shadow: 0 0 6px #ffd478;
+}
+
+/* Theme orb button */
+.theme-orb {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #f5fbff 0%, #63b5ff 46%, #f0c982 100%);
+  box-shadow: 0 0 10px rgba(130, 200, 255, 0.65);
+  transition: background 0.55s ease, box-shadow 0.55s ease, transform 0.35s ease;
+}
+
+.hud-btn-theme:active .theme-orb {
+  transform: scale(0.84) rotate(45deg);
+}
+
+/* Audio toggle icons */
+#btn-audio .icon-sound-off {
+  display: none;
+}
+
+#btn-audio.muted .icon-sound-on {
+  display: none;
+}
+
+#btn-audio.muted .icon-sound-off {
+  display: block;
+  opacity: 0.68;
+}
+
+#btn-audio.playing::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 230, 180, 0.42);
+  animation: audioPulse 2.4s ease-out infinite;
+  pointer-events: none;
+}
+
+@keyframes audioPulse {
+  0% {
+    transform: scale(0.96);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(1.28);
+    opacity: 0;
+  }
+}
+
+/* Minimal restore icon when HUD is hidden */
+.hud-restore {
+  position: fixed;
+  right: max(18px, calc(env(safe-area-inset-right) + 14px));
+  bottom: max(22px, calc(env(safe-area-inset-bottom) + 16px));
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(8, 16, 34, 0.22);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: rgba(255, 255, 255, 0.45);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 20;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease, color 0.25s ease, background-color 0.25s ease;
+}
+
+.hud-restore svg {
+  width: 16px;
+  height: 16px;
+}
+
+.hud-restore.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.hud-restore:hover {
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* Sleek Obsidian Frosted Glass Song-Picker Drawer */
+.music-drawer {
+  position: fixed;
+  left: 50%;
+  bottom: max(76px, calc(env(safe-area-inset-bottom) + 70px));
+  transform: translateX(-50%) translateY(12px) scale(0.96);
+  width: min(300px, 84vw);
+  padding: 12px 12px 10px;
+  border-radius: 18px;
+  background: linear-gradient(160deg, rgba(12, 22, 44, 0.84) 0%, rgba(6, 12, 26, 0.90) 100%);
+  border: 1px solid rgba(255, 238, 204, 0.16);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow:
+    0 18px 50px rgba(0, 0, 0, 0.56),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  z-index: 30;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.music-drawer.open {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.music-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 6px 10px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.music-now {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.music-now-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffd98a;
+  box-shadow: 0 0 8px rgba(255, 217, 138, 0.78);
+  flex-shrink: 0;
+}
+
+.music-now-title {
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: rgba(246, 250, 255, 0.94);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.music-play-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 224, 165, 0.34);
+  background: rgba(255, 226, 170, 0.12);
+  color: #ffe6b2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  outline: none;
+  flex-shrink: 0;
+  transition: transform 0.18s ease, background-color 0.22s ease;
+}
+
+.music-play-btn svg {
+  width: 13px;
+  height: 13px;
+}
+
+.music-play-btn:hover {
+  background: rgba(255, 226, 170, 0.22);
+}
+
+.music-play-btn:active {
+  transform: scale(0.88);
+}
+
+.music-play-btn .icon-pause {
+  display: none;
+}
+
+.music-play-btn.playing .icon-play {
+  display: none;
+}
+
+.music-play-btn.playing .icon-pause {
+  display: block;
+}
+
+.music-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.music-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(235, 243, 255, 0.80);
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.music-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+}
+
+.music-item.active {
+  background: rgba(255, 224, 165, 0.12);
+  border-color: rgba(255, 224, 165, 0.28);
+  color: #fff2d4;
+}
+
+.music-item-main {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.music-item-title {
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.music-item-sub {
+  font-size: 11px;
+  color: rgba(196, 214, 240, 0.56);
+  white-space: nowrap;
+}
+
+.music-item.active .music-item-sub {
+  color: rgba(255, 225, 168, 0.72);
+}
+
+.music-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 11px;
+  opacity: 0;
+  flex-shrink: 0;
+}
+
+.music-item.active .music-eq {
+  opacity: 0.55;
+}
+
+.music-item.active.playing .music-eq {
+  opacity: 1;
+}
+
+.music-eq span {
+  width: 2px;
+  height: 4px;
+  border-radius: 1px;
+  background: #ffd98a;
+}
+
+.music-item.active.playing .music-eq span:nth-child(1) {
+  animation: eqBar 0.9s ease-in-out infinite;
+}
+
+.music-item.active.playing .music-eq span:nth-child(2) {
+  animation: eqBar 0.7s ease-in-out 0.18s infinite;
+}
+
+.music-item.active.playing .music-eq span:nth-child(3) {
+  animation: eqBar 1.05s ease-in-out 0.34s infinite;
+}
+
+@keyframes eqBar {
+  0%,
+  100% {
+    height: 3px;
+  }
+  50% {
+    height: 11px;
+  }
+}
+
+/* =========================================================
+   Borderless Cinematic 3-Star Secret Ceremony (Option A + B)
+   Zero rectangular popup box — floating directly in the snowy sky!
+   ========================================================= */
+.easter-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 20px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.easter-stage.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* During 3D Particle Finale, let pointer events pass straight through to the 3D sky (except subtle close btn) */
+.easter-stage.finale-mode {
+  pointer-events: none;
+}
+
+.easter-close {
+  position: fixed;
+  top: max(22px, calc(env(safe-area-inset-top) + 16px));
+  right: max(22px, calc(env(safe-area-inset-right) + 16px));
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(6, 12, 26, 0.28);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: rgba(240, 246, 255, 0.62);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  outline: none;
+  pointer-events: auto;
+  transition: background-color 0.25s ease, color 0.25s ease, transform 0.2s ease, opacity 0.4s ease;
+}
+
+.easter-close svg {
+  width: 15px;
+  height: 15px;
+}
+
+.easter-close:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.easter-close:active {
+  transform: scale(0.88);
+}
+
+.easter-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 44px;
+  transform: translateY(10px);
+  transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.easter-stage.open .easter-content {
+  transform: translateY(0);
+}
+
+.easter-stage.finale-mode .easter-content {
+  opacity: 0;
+  transform: translateY(-20px) scale(0.96);
+  pointer-events: none;
+}
+
+.easter-title {
+  font-family: 'Songti SC', 'STSong', 'Noto Serif SC', 'SimSun', Georgia, serif;
+  font-size: clamp(22px, 5.8vw, 31px);
+  font-weight: 400;
+  letter-spacing: 0.24em;
+  text-indent: 0.24em;
+  color: rgba(246, 251, 255, 0.96);
+  text-align: center;
+  text-shadow:
+    0 0 28px rgba(155, 210, 255, 0.42),
+    0 0 60px rgba(255, 224, 160, 0.18);
+}
+
+.easter-stars-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(32px, 10vw, 84px);
+}
+
+.easter-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  min-width: clamp(78px, 22vw, 118px);
+}
+
+.easter-star-btn {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 236, 198, 0.16);
+  background: radial-gradient(circle, rgba(255, 232, 180, 0.14) 0%, rgba(12, 22, 46, 0.18) 68%, transparent 100%);
+  color: rgba(255, 234, 186, 0.52);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  outline: none;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.4s ease,
+    border-color 0.4s ease,
+    box-shadow 0.45s ease,
+    background 0.45s ease;
+}
+
+.easter-star-btn svg {
+  width: 24px;
+  height: 24px;
+  filter: drop-shadow(0 0 8px rgba(255, 220, 145, 0.45));
+  transition: transform 0.4s ease, filter 0.4s ease;
+}
+
+.easter-star-btn:hover {
+  transform: scale(1.1);
+}
+
+.easter-star-btn:active {
+  transform: scale(0.92);
+}
+
+/* Active glowing beacon on the NEXT star waiting to be tapped! */
+.easter-star-btn.next {
+  color: #ffe6a8;
+  border-color: rgba(255, 224, 152, 0.56);
+  box-shadow: 0 0 26px rgba(255, 214, 128, 0.36), inset 0 0 12px rgba(255, 235, 190, 0.2);
+  animation: starBeacon 2.2s ease-in-out infinite;
+}
+
+.easter-star-btn.next::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 226, 158, 0.55);
+  animation: starHaloPing 2.2s ease-out infinite;
+  pointer-events: none;
+}
+
+/* Lit state after tapping Star 1 / Star 2 */
+.easter-star-btn.lit {
+  color: #ffffff;
+  border-color: rgba(185, 230, 255, 0.65);
+  background: radial-gradient(circle, rgba(210, 240, 255, 0.36) 0%, rgba(85, 165, 255, 0.14) 68%, transparent 100%);
+  box-shadow: 0 0 32px rgba(130, 205, 255, 0.52);
+  animation: none;
+}
+
+.easter-star-btn.lit svg {
+  transform: scale(1.12);
+  filter: drop-shadow(0 0 14px rgba(185, 232, 255, 0.95));
+}
+
+@keyframes starBeacon {
+  0%,
+  100% {
+    transform: scale(0.97);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes starHaloPing {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.72;
+  }
+  100% {
+    transform: scale(1.52);
+    opacity: 0;
+  }
+}
+
+.easter-word {
+  font-family: 'Songti SC', 'STSong', 'Noto Serif SC', 'SimSun', Georgia, serif;
+  font-size: clamp(16px, 4.3vw, 20px);
+  letter-spacing: 0.18em;
+  text-indent: 0.18em;
+  color: rgba(235, 246, 255, 0.95);
+  text-shadow: 0 0 20px rgba(145, 208, 255, 0.52);
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  white-space: nowrap;
+}
+
+.easter-word.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.easter-word-finale {
+  color: rgba(255, 224, 152, 0.75);
+  letter-spacing: 0;
+  text-indent: 0;
+}
+
+@media (max-width: 480px) {
+  .hud {
+    gap: 9px;
+    padding: 7px 10px;
+  }
+  .hud-btn {
+    width: 36px;
+    height: 36px;
+  }
+  .easter-star-btn {
+    width: 46px;
+    height: 46px;
+  }
+  .easter-star-btn svg {
+    width: 21px;
+    height: 21px;
+  }
+}

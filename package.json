@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host",
-    "build": "vite build",
+    "build": "vite build && vite build --config antigravity/vite.config.js",
+    "build:classic": "vite build",
+    "build:antigravity": "vite build --config antigravity/vite.config.js",
     "preview": "vite preview --host"
   },
   "dependencies": {
